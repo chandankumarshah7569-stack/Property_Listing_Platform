@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Nivas – Homes to Buy & Rent in Hyderabad</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      corePlugins: { preflight: false },
+      theme: {
+        extend: {
+          keyframes: {
+            ticker: {
+              "0%": { transform: "translateX(0)" },
+              "100%": { transform: "translateX(-50%)" }
+            }
+          },
+          animation: {
+            ticker: "ticker 28s linear infinite"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sticky Airbnb-style Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <a class="brand" href="#" id="brandReset" aria-label="Nivas Home">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3L3 14h3.5v13h7v-8h5v8h7V14H29L16 3zm0 3.7L24 13.5V24.5h-2.5v-8h-11v8H8V13.5L16 6.7z" fill="currentColor"/>
+        </svg>
+        <span class="brand-name">nivas</span>
+      </a>
+
+      <!-- Center Mode Tabs: All / Buy / Rent -->
+      <nav class="mode-tabs" id="modeTabs" aria-label="Listing mode">
+        <button class="mode-tab active" data-mode="All" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span>All Homes</span>
+        </button>
+        <button class="mode-tab" data-mode="Buy" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          </span>
+          <span>Buy</span>
+        </button>
+        <button class="mode-tab" data-mode="Rent" type="button">
+          <span class="tab-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L19 4m0 0h-4m4 0v4m-2.5-1.5L18 8"/></svg>
+          </span>
+          <span>Rent</span>
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="header-actions">
+        <button class="pill-btn saved-btn" id="myBtn" type="button" aria-label="Open saved homes and visits">
+          <span class="heart-dot" aria-hidden="true">♥</span>
+          <span>Saved</span>
+          <b class="badge" id="cnt">0</b>
+        </button>
+        <button class="pill-btn menu-btn" id="visitsBtn" type="button" aria-label="Open menu and visit requests">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <span class="avatar-dot" aria-hidden="true">N</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Airbnb-style Search Pill -->
+    <div class="search-bar-wrap">
+      <div class="search-pill" id="searchPill" role="search">
+        <!-- 1. Where -->
+        <div class="sp-seg sp-where" data-pop="wherePop">
+          <label for="q">Where</label>
+          <input id="q" type="search" placeholder="Search locality (e.g. Gachibowli)" autocomplete="off">
+          <div class="popover" id="wherePop">
+            <div class="pop-title">Popular localities in Hyderabad</div>
+            <div class="chip-grid" id="locChips"></div>
+          </div>
+        </div>
+
+        <span class="sp-div" aria-hidden="true"></span>
+
+        <!-- 2. House Type -->
+        <div class="sp-seg sp-select" data-pop="typePop">
+          <span class="sp-label">House type</span>
+          <span class="sp-val" id="typeVal">All types</span>
+          <div class="popover" id="typePop">
+            <div class="pop-title">Select property type</div>
+            <div class="opt-list" id="typeOpts">
+              <button type="button" class="opt-btn active" data-val="All types">All types</button>
+              <button type="button" class="opt-btn" data-val="Apartment">Apartment</button>
+              <button type="button" class="opt-btn" data-val="Villa">Villa</button>
+              <button type="button" class="opt-btn" data-val="House">Independent House</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="sp-div" aria-hidden="true"></span>
+
+        <!-- 3. BHK Type -->
+        <div class="sp-seg sp-select" data-pop="bhkPop">
+          <span class="sp-label">BHK</span>
+          <span class="sp-val" id="bhkVal">Any BHK</span>
+          <div class="popover" id="bhkPop">
+            <div class="pop-title">Bedrooms (BHK)</div>
+            <div class="bhk-pills" id="bhkOpts">
+              <button type="button" class="bhk-pill active" data-val="0">Any</button>
+              <button type="button" class="bhk-pill" data-val="1">1 BHK</button>
+              <button type="button" class="bhk-pill" data-val="2">2 BHK</button>
+              <button type="button" class="bhk-pill" data-val="3">3 BHK</button>
+              <button type="button" class="bhk-pill" data-val="4">4+ BHK</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="sp-div" aria-hidden="true"></span>
+
+        <!-- 4. Budget System -->
+        <div class="sp-seg sp-select sp-budget" data-pop="budgetPop">
+          <span class="sp-label">Budget</span>
+          <span class="sp-val" id="budgetVal">Any budget</span>
+          <div class="popover popover-right" id="budgetPop">
+            <div class="pop-head">
+              <span class="pop-title" id="budgetPopTitle">Budget range</span>
+              <button type="button" class="text-link" id="resetBudgetBtn">Reset</button>
+            </div>
+            <div class="budget-presets" id="budgetPresets"></div>
+            <div class="budget-sliders">
+              <div class="range-row">
+                <div>
+                  <small>Min budget</small>
+                  <strong id="minLabel">₹0</strong>
+                </div>
+                <div>
+                  <small>Max budget</small>
+                  <strong id="maxLabel">Any</strong>
+                </div>
+              </div>
+              <input type="range" id="minRange" min="0" max="100" value="0" aria-label="Minimum budget">
+              <input type="range" id="maxRange" min="0" max="100" value="100" aria-label="Maximum budget">
+            </div>
+          </div>
+        </div>
+
+        <button class="search-go" id="searchGo" type="button" aria-label="Search properties">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-banner" aria-label="Featured home banner">
+    <img class="hero-img" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=75" data-fb="https://loremflickr.com/1800/900/house,architecture?lock=7" alt="Modern home exterior at dusk">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">Hyderabad · Buy &amp; Rent</span>
+      <h2 class="hero-title">Find a home you will love coming back to.</h2>
+      <p class="hero-sub">Handpicked apartments, villas, and independent houses across Gachibowli, Jubilee Hills, Kondapur &amp; more.</p>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="main-wrap">
+    <!-- Active Filters & Sort Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h1 class="results-heading" id="rs">Homes in Hyderabad</h1>
+        <div class="active-chips" id="activeChips"></div>
+      </div>
+      <div class="toolbar-right">
+        <label class="sort-wrap" for="sort">
+          <span>Sort by</span>
+          <select id="sort" aria-label="Sort properties">
+            <option value="new">Newest first</option>
+            <option value="lo">Price: Low to high</option>
+            <option value="hi">Price: High to low</option>
+            <option value="sz">Largest area</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <!-- Dynamic Sections / Grid Container -->
+    <div id="catalog"></div>
+  </main>
+
+  <!-- Trusted Partners Ticker (Tailwind CSS) -->
+  <section class="w-full bg-white border-t border-neutral-200/80 py-6" aria-label="Trusted real estate partners">
+    <div class="max-w-[1360px] mx-auto px-6">
+      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-400 text-center mb-3">
+        Trusted by Hyderabad’s leading developers &amp; partners
+      </p>
+      <div class="relative overflow-hidden group select-none">
+        <!-- Gradient Edge Fades -->
+        <div class="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-24 z-10 bg-gradient-to-r from-white via-white/85 to-transparent"></div>
+        <div class="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-24 z-10 bg-gradient-to-l from-white via-white/85 to-transparent"></div>
+
+        <!-- Seamless Looping Track (pauses on hover) -->
+        <div class="flex w-max items-center animate-ticker group-hover:[animation-play-state:paused]">
+          <!-- Set 1 -->
+          <div class="flex items-center gap-10 sm:gap-14 pr-10 sm:pr-14">
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6 text-[#FF385C]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 9h3v11h6v-6h2v6h6V9h3L12 2z"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">My Home Group</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="8" width="7" height="12" rx="1"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Aparna Estates</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Prestige Homes</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Rajapushpa</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Lodha Luxury</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.5l-5.5 3 1-6.2L3 8.9 9 8l3-6z"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Brigade Living</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M6 15l6-10 6 10"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Phoenix Realty</span>
+            </div>
+          </div>
+
+          <!-- Set 2 (Duplicate for seamless loop) -->
+          <div class="flex items-center gap-10 sm:gap-14 pr-10 sm:pr-14" aria-hidden="true">
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6 text-[#FF385C]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 9h3v11h6v-6h2v6h6V9h3L12 2z"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">My Home Group</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="8" width="7" height="12" rx="1"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Aparna Estates</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Prestige Homes</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Rajapushpa</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Lodha Luxury</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.5l-5.5 3 1-6.2L3 8.9 9 8l3-6z"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Brigade Living</span>
+            </div>
+            <div class="flex items-center gap-2.5 text-neutral-400 hover:text-neutral-900 transition-colors duration-200">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M6 15l6-10 6 10"/></svg>
+              <span class="text-sm font-bold tracking-tight whitespace-nowrap">Phoenix Realty</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Airbnb-style Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-cols">
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="#" data-filter-mode="Buy">Homes for Sale</a></li>
+            <li><a href="#" data-filter-mode="Rent">Homes for Rent</a></li>
+            <li><a href="#" data-filter-type="Villa">Luxury Villas</a></li>
+            <li><a href="#" data-filter-type="Apartment">Modern Apartments</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Popular Localities</h4>
+          <ul>
+            <li><a href="#" data-filter-loc="Gachibowli">Gachibowli</a></li>
+            <li><a href="#" data-filter-loc="Jubilee Hills">Jubilee Hills</a></li>
+            <li><a href="#" data-filter-loc="Kondapur">Kondapur</a></li>
+            <li><a href="#" data-filter-loc="Kokapet">Kokapet</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Nivas</h4>
+          <ul>
+            <li><span>8 Curated Hyderabad Homes</span></li>
+            <li><span>Instant Visit Scheduling</span></li>
+            <li><span>Saved Shortlist (LocalStorage)</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Nivas · Hyderabad Property Platform</span>
+        <span>Demo listings · INR (₹)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Overlay, Drawer, Modal, Toast -->
+  <div class="ov" id="ov"></div>
+  <aside class="drawer" id="drawer" aria-label="Saved homes and visits">
+    <div class="dh">
+      <b>Saved homes &amp; visits</b>
+      <button class="x" id="close" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="di" id="items"></div>
+  </aside>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Property details"></div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Hyper-Speed Visit Request Loading Overlay -->
+  <div id="visitLoader" class="visit-loader" aria-live="polite" aria-hidden="true">
+    <div class="absolute inset-0 noise-bg pointer-events-none"></div>
+
+    <div class="longfazers">
+      <span></span>
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <div class="relative w-full max-w-2xl h-[320px] flex items-center justify-center">
+      <div class="loader">
+        <span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <div class="base">
+          <span></span>
+          <div class="face"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="z-20 text-center mt-2 space-y-3 px-4">
+      <h2 class="font-space text-3xl sm:text-4xl font-bold tracking-tighter text-black uppercase animate-pulse m-0">
+        Processing Visit Request
+      </h2>
+      <p id="visitLoaderSub" class="font-outfit text-gray-400 font-light tracking-widest uppercase text-xs m-0">
+        Confirming slot with listing agent
+      </p>
+      <div class="w-64 h-1 bg-gray-100 rounded-full mx-auto mt-8 overflow-hidden relative">
+        <div class="visit-progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="absolute bottom-8 left-8 flex flex-col items-start space-y-1 opacity-40">
+      <div class="flex items-center space-x-2 text-[10px] font-space">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span class="text-black">BOOKING ENGINE ACTIVE</span>
+      </div>
+      <div class="text-[10px] font-outfit text-gray-500 uppercase tracking-tighter">
+        NIVAS VISIT PROTOCOL // HYDERABAD
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
